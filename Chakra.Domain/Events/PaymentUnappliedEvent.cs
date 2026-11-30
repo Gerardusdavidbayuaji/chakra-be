@@ -5,7 +5,7 @@ namespace Chakra.Domain.Events;
 
 public sealed record PaymentUnappliedEvent(
     PaymentTransactionId PaymentTransactionId,
-    PremiId PremiId,
+    PremiumId PremiumId,
     string OrderId,
     decimal Amount,
     PaymentRejectionReason Reason) : IDomainEvent;
