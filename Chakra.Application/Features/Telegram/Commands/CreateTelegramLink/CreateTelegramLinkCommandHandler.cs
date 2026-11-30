@@ -34,7 +34,7 @@ internal sealed class CreateTelegramLinkCommandHandler : IRequestHandler<CreateT
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user == null)
-            return Result<TelegramLinkResponseDto>.Failure("User not found.");
+            return Result<TelegramLinkResponseDto>.NotFound("User not found.");
 
         var token = TelegramLinkToken.Generate();
         var expiresAt = _timeProvider.GetUtcNow().UtcDateTime.AddMinutes(_settings.LinkTokenLifetimeMinutes);
