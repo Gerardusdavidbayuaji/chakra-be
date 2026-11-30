@@ -1,56 +1,60 @@
-using Chakra.Application.Common;
 using MediatR;
+using Microsoft.AspNetCore.OpenApi;
+
+using Chakra.Application.Common;
 using Chakra.Application.Features.Installments.Commands.PayInstallment;
-using Chakra.Application.Features.Installments.Queries.GetAllInstallmentByPremiId;
+using Chakra.Application.Features.Installments.Dtos;
+using Chakra.Application.Features.Installments.Queries.GetAllInstallmentByPremiumId;
 using Chakra.Application.Features.Installments.Queries.GetInstallmentById;
 using Chakra.Application.Features.Payments.Commands.CreatePaymentLink;
+using Chakra.Application.Features.Payments.Dtos;
 
 namespace Chakra.API.Endpoints;
 
 public static class InstallmentEndpoint
 {
-    public static void MapInstallmentEndpoints(this WebApplication app)
+    public static void MapInstallmentEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = app.MapGroup("/api").WithTags("Installments").RequireAuthorization();
+        var group = builder.MapGroup("installments")
+            .WithTags("Installments")
+            .RequireAuthorization()
+            .WithOpenApi();
 
-        group.MapGet("/premi/{premiId:guid}/installments", async (Guid premiId, IMediator mediator,
-                [AsParameters] GetAllInstallmentByPremiIdQuery query) =>
+        // Cicilan punya identitas sendiri, jadi top-level + filter ?premiumId= (rest-api-design §3)
+        group.MapGet("", async (IMediator mediator, [AsParameters] GetAllInstallmentByPremiumIdQuery query) =>
             {
-                query.PremiId = premiId;
                 var result = await mediator.Send(query);
-                return result.IsSuccess
-                    ? Results.Ok(ApiResponse<object>.Success(result.Data!, 200, "Data retrieved successfully"))
-                    : result.ToErrorResult();
+                return result.ToHttpResult("Data retrieved successfully");
             })
-            .WithName("Get All Installment By PremiId");
+            .WithSummary("List installments of a premium")
+            .WithDescription("Requires ?premiumId=. A regular user only sees installments of their own premium.")
+            .Produces<ApiResponse<PaginatedResult<InstallmentResponseDto>>>();
 
-        group.MapGet("/installments/{id:guid}", async (Guid id, IMediator mediator) =>
+        group.MapGet("{id:guid}", async (Guid id, IMediator mediator) =>
             {
                 var result = await mediator.Send(new GetInstallmentByIdQuery(id));
-                return result.IsSuccess
-                    ? Results.Ok(ApiResponse<object>.Success(result.Data!, 200, "Data retrieved successfully"))
-                    : result.ToErrorResult();
+                return result.ToHttpResult("Data retrieved successfully");
             })
-            .WithName("GetInstallmentById");
+            .WithSummary("Get an installment")
+            .Produces<ApiResponse<InstallmentResponseDto>>();
 
-        // Admin: tandai cicilan lunas secara manual
-        group.MapPost("/installments/{id:guid}/pay", async (Guid id, IMediator mediator) =>
+        group.MapPost("{id:guid}/pay", async (Guid id, IMediator mediator) =>
             {
                 var result = await mediator.Send(new PayInstallmentCommand(id));
-                return result.IsSuccess
-                    ? Results.Ok(ApiResponse<object>.Success(result.Data!, 200, "Installment paid successfully"))
-                    : result.ToErrorResult();
+                return result.ToHttpResult("Installment paid successfully");
             })
-            .WithName("Pay Installment");
+            .WithSummary("Mark an installment as paid")
+            .WithDescription("Admin only. Manual payment; installments must be paid in order.")
+            .Produces<ApiResponse<InstallmentResponseDto>>();
 
-        // Pemilik atau admin: buat (atau pakai ulang) link pembayaran Midtrans
-        group.MapPost("/installments/{id:guid}/payment-link", async (Guid id, IMediator mediator) =>
+        // Singleton sub-resource: satu link aktif per cicilan, dipakai ulang bila masih berlaku
+        group.MapPost("{id:guid}/payment-link", async (Guid id, IMediator mediator) =>
             {
                 var result = await mediator.Send(new CreatePaymentLinkCommand(id));
-                return result.IsSuccess
-                    ? Results.Ok(ApiResponse<object>.Success(result.Data!, 200, "Payment link created successfully"))
-                    : result.ToErrorResult();
+                return result.ToHttpResult("Payment link created successfully");
             })
-            .WithName("Create Payment Link");
+            .WithSummary("Create or reuse a payment link")
+            .WithDescription("Owner or admin. Returns the existing Midtrans link while it is still valid.")
+            .Produces<ApiResponse<PaymentLinkDto>>();
     }
 }

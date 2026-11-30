@@ -10,7 +10,7 @@ public class PaymentTransaction : Aggregate<PaymentTransactionId>
 {
     public string OrderId { get; private set; } = null!; // order_id Midtrans, unik
     public InstallmentId InstallmentId { get; private set; } // cicilan yang dituju saat link dibuat
-    public PremiId PremiId { get; private set; } // denormalisasi untuk query
+    public PremiumId PremiumId { get; private set; } // denormalisasi untuk query
     public decimal Amount { get; private set; } // = Installment.Amount saat dibuat (gross_amount)
     public PaymentTransactionStatus Status { get; private set; }
     public string? SnapToken { get; private set; }
@@ -43,7 +43,7 @@ public class PaymentTransaction : Aggregate<PaymentTransactionId>
             Id = PaymentTransactionId.New(),
             OrderId = "CHK-" + Guid.CreateVersion7().ToString("N"),
             InstallmentId = installment.Id,
-            PremiId = installment.PremiId,
+            PremiumId = installment.PremiumId,
             Amount = installment.Amount,
             Status = PaymentTransactionStatus.Pending,
             ExpiresAt = now.AddHours(expiryHours)
@@ -79,7 +79,7 @@ public class PaymentTransaction : Aggregate<PaymentTransactionId>
         RejectionReason = reason;
         Settle(settledAt, paymentType, midtransTransactionId);
 
-        AddDomainEvent(new PaymentUnappliedEvent(Id, PremiId, OrderId, Amount, reason));
+        AddDomainEvent(new PaymentUnappliedEvent(Id, PremiumId, OrderId, Amount, reason));
     }
 
     public void MarkFailed()

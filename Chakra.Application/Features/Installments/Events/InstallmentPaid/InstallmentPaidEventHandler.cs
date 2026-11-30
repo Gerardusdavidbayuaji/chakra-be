@@ -22,7 +22,7 @@ internal sealed class InstallmentPaidEventHandler : INotificationHandler<Install
     {
         var text = $"Pembayaran cicilan ke-{notification.InstallmentNumber} sebesar Rp{RupiahFormat.Format(notification.Amount)} berhasil.";
 
-        if (notification.PremiCompleted)
+        if (notification.PremiumCompleted)
             text += "\nSeluruh cicilan premi Anda sudah lunas.";
 
         _context.OutboxMessages.Add(OutboxMessage.CreateTelegram(OutboxMessageType.PaymentSuccess, notification.UserId, text));
@@ -37,7 +37,7 @@ internal sealed class InstallmentPaidEventHandler : INotificationHandler<Install
         {
             if (transaction.Status != PaymentTransactionStatus.Pending
                 || transaction.ExpireRequested
-                || transaction.OrderId == notification.MidtransOrderId)
+                || transaction.OrderId == notification.PaymentOrderId)
                 continue;
 
             transaction.RequestExpire();

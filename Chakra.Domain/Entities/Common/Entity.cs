@@ -10,8 +10,6 @@ public abstract class Entity<TId> : IEntity<TId>
         if (obj is not Entity<TId> other) return false;
         if (ReferenceEquals(this, other)) return true;
         if (GetType() != other.GetType()) return false;
-
-        // Entity yang belum punya Id hanya sama dengan dirinya sendiri
         if (Id.Equals(default(TId)) || other.Id.Equals(default(TId))) return false;
 
         return Id.Equals(other.Id);

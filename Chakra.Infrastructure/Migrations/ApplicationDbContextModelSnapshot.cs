@@ -44,17 +44,17 @@ namespace Chakra.Infrastructure.Migrations
                     b.Property<DateOnly?>("LastRemindedOn")
                         .HasColumnType("date");
 
-                    b.Property<string>("MidtransOrderId")
-                        .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
-
                     b.Property<DateOnly?>("OverdueAlertSentOn")
                         .HasColumnType("date");
 
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("PremiId")
+                    b.Property<string>("PaymentOrderId")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<Guid>("PremiumId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("ReminderCount")
@@ -80,13 +80,13 @@ namespace Chakra.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MidtransOrderId")
+                    b.HasIndex("PaymentOrderId")
                         .IsUnique()
-                        .HasFilter("\"MidtransOrderId\" IS NOT NULL");
+                        .HasFilter("\"PaymentOrderId\" IS NOT NULL");
 
-                    b.HasIndex("PremiId");
+                    b.HasIndex("PremiumId");
 
-                    b.HasIndex("PremiId", "InstallmentNumber")
+                    b.HasIndex("PremiumId", "InstallmentNumber")
                         .IsUnique();
 
                     b.HasIndex("Status", "DueDate");
@@ -128,7 +128,7 @@ namespace Chakra.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<int>("PremisProcessed")
+                    b.Property<int>("PremiumsProcessed")
                         .HasColumnType("integer");
 
                     b.Property<int>("RemindersQueued")
@@ -247,7 +247,7 @@ namespace Chakra.Infrastructure.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
 
-                    b.Property<Guid>("PremiId")
+                    b.Property<Guid>("PremiumId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("RedirectUrl")
@@ -309,27 +309,27 @@ namespace Chakra.Infrastructure.Migrations
                     b.HasIndex("OrderId")
                         .IsUnique();
 
-                    b.HasIndex("PremiId", "Status");
+                    b.HasIndex("PremiumId", "Status");
 
                     b.ToTable("PaymentTransactions", (string)null);
                 });
 
-            modelBuilder.Entity("Chakra.Domain.Entities.Premi", b =>
+            modelBuilder.Entity("Chakra.Domain.Entities.Premium", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("BaseInstallmentAmount")
+                        .HasColumnType("numeric");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("DueDay")
+                    b.Property<int>("DueDayOfMonth")
                         .HasColumnType("integer");
 
                     b.Property<int>("GracePeriodDays")
                         .HasColumnType("integer");
-
-                    b.Property<decimal>("InstallmentAmount")
-                        .HasColumnType("numeric");
 
                     b.Property<bool>("RemindersPaused")
                         .ValueGeneratedOnAdd()
@@ -348,7 +348,7 @@ namespace Chakra.Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Tenor")
+                    b.Property<int>("TenorMonths")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("TotalAmount")
@@ -366,7 +366,7 @@ namespace Chakra.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Premis", (string)null);
+                    b.ToTable("Premiums", (string)null);
                 });
 
             modelBuilder.Entity("Chakra.Domain.Entities.User", b =>
@@ -428,13 +428,13 @@ namespace Chakra.Infrastructure.Migrations
 
             modelBuilder.Entity("Chakra.Domain.Entities.Installment", b =>
                 {
-                    b.HasOne("Chakra.Domain.Entities.Premi", "Premi")
+                    b.HasOne("Chakra.Domain.Entities.Premium", "Premium")
                         .WithMany("Installments")
-                        .HasForeignKey("PremiId")
+                        .HasForeignKey("PremiumId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Premi");
+                    b.Navigation("Premium");
                 });
 
             modelBuilder.Entity("Chakra.Domain.Entities.PaymentTransaction", b =>
@@ -450,14 +450,14 @@ namespace Chakra.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Chakra.Domain.Entities.Premi", null)
+                    b.HasOne("Chakra.Domain.Entities.Premium", null)
                         .WithMany()
-                        .HasForeignKey("PremiId")
+                        .HasForeignKey("PremiumId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Chakra.Domain.Entities.Premi", b =>
+            modelBuilder.Entity("Chakra.Domain.Entities.Premium", b =>
                 {
                     b.HasOne("Chakra.Domain.Entities.User", null)
                         .WithMany()
@@ -473,7 +473,7 @@ namespace Chakra.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Chakra.Domain.Entities.Premi", b =>
+            modelBuilder.Entity("Chakra.Domain.Entities.Premium", b =>
                 {
                     b.Navigation("Installments");
                 });

@@ -39,21 +39,21 @@ internal sealed class AllocatePaymentCommandHandler: IRequestHandler<AllocatePay
             return Result<PaymentTransactionDto>.NotFound("Payment not found.");
 
         if (transaction.Status != PaymentTransactionStatus.Unapplied)
-            return Result<PaymentTransactionDto>.Failure("Only unapplied payments can be allocated.");
+            return Result<PaymentTransactionDto>.Conflict("Only unapplied payments can be allocated.");
 
-        var premi = await _context.Premis
+        var premium = await _context.Premiums
             .Include(p => p.Installments)
-            .FirstOrDefaultAsync(p => p.Id == transaction.PremiId, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == transaction.PremiumId, cancellationToken);
 
-        if (premi == null)
-            return Result<PaymentTransactionDto>.NotFound("Premi not found.");
+        if (premium == null)
+            return Result<PaymentTransactionDto>.NotFound("Premium not found.");
 
-        if (premi.Status != PremiStatus.Active)
-            return Result<PaymentTransactionDto>.Failure("Premi is not active, this payment can only be refunded.");
+        if (premium.Status != PremiumStatus.Active)
+            return Result<PaymentTransactionDto>.Failure("Premium is not active, this payment can only be refunded.");
 
-        var target = premi.NextUnpaidInstallment();
+        var target = premium.NextUnpaidInstallment();
         if (target == null)
-            return Result<PaymentTransactionDto>.Failure("Premi has no unpaid installment, this payment can only be refunded.");
+            return Result<PaymentTransactionDto>.Failure("Premium has no unpaid installment, this payment can only be refunded.");
 
         if (transaction.Amount != target.Amount)
             return Result<PaymentTransactionDto>.Failure(
@@ -64,7 +64,7 @@ internal sealed class AllocatePaymentCommandHandler: IRequestHandler<AllocatePay
         try
         {
             // PaidAt = waktu uang diterima, bukan waktu admin mengalokasikan
-            premi.MarkInstallmentPaid(target.Id, transaction.SettledAt ?? now, transaction.OrderId);
+            premium.MarkInstallmentPaid(target.Id, transaction.SettledAt ?? now, transaction.OrderId);
             transaction.MarkAllocated(target.Id, adminId.Value, now, request.Note);
             await _context.SaveChangesAsync(cancellationToken);
 
@@ -76,7 +76,7 @@ internal sealed class AllocatePaymentCommandHandler: IRequestHandler<AllocatePay
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result<PaymentTransactionDto>.Failure("Payment was modified by another request, please retry.");
+            return Result<PaymentTransactionDto>.Conflict("Payment was modified by another request, please retry.");
         }
     }
 }

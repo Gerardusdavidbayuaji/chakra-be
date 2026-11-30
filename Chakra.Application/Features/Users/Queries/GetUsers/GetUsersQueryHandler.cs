@@ -1,11 +1,12 @@
 using Chakra.Application.Common;
 using Chakra.Application.Features.Users.Dtos;
+using Gridify;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Chakra.Application.Features.Users.Queries.GetUsers;
 
-internal sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<List<UserResponseDto>>>
+internal sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<PaginatedResult<UserResponseDto>>>
 {
     private readonly IApplicationDbContext _context;
 
@@ -14,10 +15,19 @@ internal sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Resu
         _context = context;
     }
 
-    public async Task<Result<List<UserResponseDto>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+    public async Task<Result<PaginatedResult<UserResponseDto>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var users = await _context.Users
+        var gridifyQuery = request.ToGridifyQuery();
+
+        var query = _context.Users
             .AsNoTracking()
+            .ApplyFilteringAndOrdering(gridifyQuery);
+
+        var count = await query.CountAsync(cancellationToken);
+
+        var users = await query
+            .Skip((gridifyQuery.Page - 1) * gridifyQuery.PageSize)
+            .Take(gridifyQuery.PageSize)
             .ToListAsync(cancellationToken);
 
         // Mapping di memori karena EF tidak bisa menerjemahkan .Value pada kolom ber-converter
@@ -32,6 +42,13 @@ internal sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Resu
             })
             .ToList();
 
-        return Result<List<UserResponseDto>>.Success(data);
+        return Result<PaginatedResult<UserResponseDto>>.Success(new PaginatedResult<UserResponseDto>
+        {
+            Data = data,
+            Count = count,
+            Page = gridifyQuery.Page,
+            PageSize = gridifyQuery.PageSize,
+            TotalPages = (int)Math.Ceiling(count / (double)gridifyQuery.PageSize)
+        });
     }
 }

@@ -15,7 +15,7 @@ public class JobRun : AuditableEntity<JobRunId>
     public int Attempt { get; private set; }
     public DateTime StartedAt { get; private set; } // UTC
     public DateTime? FinishedAt { get; private set; } // UTC
-    public int PremisProcessed { get; private set; }
+    public int PremiumsProcessed { get; private set; }
     public int RemindersQueued { get; private set; }
     public int AdminAlertsQueued { get; private set; }
     public int Skipped { get; private set; }
@@ -44,7 +44,7 @@ public class JobRun : AuditableEntity<JobRunId>
         Status = JobRunStatus.Running;
         StartedAt = now;
         FinishedAt = null;
-        PremisProcessed = 0;
+        PremiumsProcessed = 0;
         RemindersQueued = 0;
         AdminAlertsQueued = 0;
         Skipped = 0;
@@ -52,10 +52,10 @@ public class JobRun : AuditableEntity<JobRunId>
         LastError = null;
     }
 
-    public void Complete(DateTime now, int premisProcessed, int remindersQueued, int adminAlertsQueued,
+    public void Complete(DateTime now, int premiumsProcessed, int remindersQueued, int adminAlertsQueued,
         int skipped, int failures)
     {
-        PremisProcessed = premisProcessed;
+        PremiumsProcessed = premiumsProcessed;
         RemindersQueued = remindersQueued;
         AdminAlertsQueued = adminAlertsQueued;
         Skipped = skipped;

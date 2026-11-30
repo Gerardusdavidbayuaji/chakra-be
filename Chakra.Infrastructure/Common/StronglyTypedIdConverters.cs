@@ -10,9 +10,9 @@ public sealed class UserIdConverter : ValueConverter<UserId, Guid>
     }
 }
 
-public sealed class PremiIdConverter : ValueConverter<PremiId, Guid>
+public sealed class PremiumIdConverter : ValueConverter<PremiumId, Guid>
 {
-    public PremiIdConverter() : base(id => id.Value, value => new PremiId(value))
+    public PremiumIdConverter() : base(id => id.Value, value => new PremiumId(value))
     {
     }
 }

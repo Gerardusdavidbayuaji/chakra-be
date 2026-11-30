@@ -6,9 +6,9 @@ public readonly record struct UserId(Guid Value)
     public override string ToString() => Value.ToString();
 }
 
-public readonly record struct PremiId(Guid Value)
+public readonly record struct PremiumId(Guid Value)
 {
-    public static PremiId New() => new(Guid.CreateVersion7());
+    public static PremiumId New() => new(Guid.CreateVersion7());
     public override string ToString() => Value.ToString();
 }
 

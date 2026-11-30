@@ -26,12 +26,12 @@ internal sealed class GetInstallmentByIdQueryHandler
 
         var installment = await _context.Installments
             .AsNoTracking()
-            .Include(i => i.Premi)
+            .Include(i => i.Premium)
             .FirstOrDefaultAsync(i => i.Id == installmentId, cancellationToken);
 
         // Cicilan milik orang lain dijawab sama dengan tidak ada
         if (installment == null
-            || (!_currentUser.IsAdmin && installment.Premi.UserId != _currentUser.DatabaseUserId))
+            || (!_currentUser.IsAdmin && installment.Premium.UserId != _currentUser.DatabaseUserId))
             return Result<InstallmentResponseDto>.NotFound("Installment not found.");
 
         return Result<InstallmentResponseDto>.Success(installment.ToResponseDto());

@@ -7,7 +7,7 @@ public class PaymentTransactionDto
     public Guid Id { get; set; }
     public string OrderId { get; set; } = string.Empty;
     public Guid InstallmentId { get; set; }
-    public Guid PremiId { get; set; }
+    public Guid PremiumId { get; set; }
     public decimal Amount { get; set; }
     public PaymentTransactionStatus Status { get; set; }
     public string? PaymentType { get; set; }

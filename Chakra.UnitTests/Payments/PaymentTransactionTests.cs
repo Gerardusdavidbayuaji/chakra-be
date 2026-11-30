@@ -9,19 +9,19 @@ namespace Chakra.UnitTests.PaymentsDomain;
 
 public class PaymentTransactionTests
 {
-    private static readonly DateTime Now = PremiFactory.Now;
+    private static readonly DateTime Now = PremiumFactory.Now;
 
     private static PaymentTransaction NewTransaction()
     {
-        var premi = PremiFactory.Create();
-        return PaymentTransaction.Create(PremiFactory.Nth(premi, 1), Now, 24);
+        var premium = PremiumFactory.Create();
+        return PaymentTransaction.Create(PremiumFactory.Nth(premium, 1), Now, 24);
     }
 
     [Fact]
     public void Create_FromInstallment_SetsPendingState()
     {
-        var premi = PremiFactory.Create();
-        var installment = PremiFactory.Nth(premi, 1);
+        var premium = PremiumFactory.Create();
+        var installment = PremiumFactory.Nth(premium, 1);
 
         var tx = PaymentTransaction.Create(installment, Now, 24);
 
@@ -30,7 +30,7 @@ public class PaymentTransactionTests
         Assert.Equal(36, tx.OrderId.Length);
         Assert.Equal(installment.Amount, tx.Amount);
         Assert.Equal(installment.Id, tx.InstallmentId);
-        Assert.Equal(premi.Id, tx.PremiId);
+        Assert.Equal(premium.Id, tx.PremiumId);
         Assert.Equal(Now.AddHours(24), tx.ExpiresAt);
     }
 
@@ -89,17 +89,17 @@ public class PaymentTransactionTests
         Assert.True(paid.IsFinal);
 
         var unapplied = NewTransaction();
-        unapplied.MarkUnapplied(PaymentRejectionReason.PremiNotActive, Now, null, null);
+        unapplied.MarkUnapplied(PaymentRejectionReason.PremiumNotActive, Now, null, null);
         Assert.True(unapplied.IsFinal);
 
         var allocated = NewTransaction();
-        allocated.MarkUnapplied(PaymentRejectionReason.PremiNotActive, Now, null, null);
+        allocated.MarkUnapplied(PaymentRejectionReason.PremiumNotActive, Now, null, null);
         allocated.MarkAllocated(InstallmentId.New(), UserId.New(), Now, "ok");
         Assert.True(allocated.IsFinal);
         Assert.Equal(PaymentTransactionStatus.Allocated, allocated.Status);
 
         var refunded = NewTransaction();
-        refunded.MarkUnapplied(PaymentRejectionReason.PremiNotActive, Now, null, null);
+        refunded.MarkUnapplied(PaymentRejectionReason.PremiumNotActive, Now, null, null);
         refunded.MarkRefunded("ref-1", null, Now, null);
         Assert.True(refunded.IsFinal);
         Assert.Equal(PaymentTransactionStatus.Refunded, refunded.Status);

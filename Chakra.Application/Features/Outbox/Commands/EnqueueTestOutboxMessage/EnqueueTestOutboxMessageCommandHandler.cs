@@ -22,7 +22,7 @@ internal sealed class EnqueueTestOutboxMessageCommandHandler : IRequestHandler<E
 
         var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
-            return Result<Guid>.Failure("User not found.");
+            return Result<Guid>.NotFound("User not found.");
 
         var message = OutboxMessage.CreateTelegram(OutboxMessageType.Test, userId, request.Text);
         _context.OutboxMessages.Add(message);

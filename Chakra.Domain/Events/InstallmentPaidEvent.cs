@@ -4,9 +4,9 @@ namespace Chakra.Domain.Events;
 
 public sealed record InstallmentPaidEvent(
     InstallmentId InstallmentId,
-    PremiId PremiId,
+    PremiumId PremiumId,
     UserId UserId,
     int InstallmentNumber,
     decimal Amount,
-    bool PremiCompleted,
-    string? MidtransOrderId) : IDomainEvent;
+    bool PremiumCompleted,
+    string? PaymentOrderId) : IDomainEvent;

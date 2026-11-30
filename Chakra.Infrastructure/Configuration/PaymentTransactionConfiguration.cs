@@ -56,9 +56,9 @@ public class PaymentTransactionConfiguration : IEntityTypeConfiguration<PaymentT
             .HasForeignKey(x => x.InstallmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Premi>()
+        builder.HasOne<Premium>()
             .WithMany()
-            .HasForeignKey(x => x.PremiId)
+            .HasForeignKey(x => x.PremiumId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Installment>()
@@ -66,7 +66,7 @@ public class PaymentTransactionConfiguration : IEntityTypeConfiguration<PaymentT
             .HasForeignKey(x => x.AllocatedInstallmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => new { x.PremiId, x.Status });
+        builder.HasIndex(x => new { x.PremiumId, x.Status });
 
         builder.HasIndex(x => x.InstallmentId)
             .IsUnique()

@@ -38,7 +38,7 @@ internal sealed class ProcessTelegramWebhookCommandHandler : IRequestHandler<Pro
     public async Task<Result<string>> Handle(ProcessTelegramWebhookCommand request, CancellationToken cancellationToken)
     {
         if (!IsValidSecret(request.SecretToken))
-            return Result<string>.Failure("Invalid secret token.");
+            return Result<string>.Unauthorized("Invalid secret token.");
 
         var text = request.Update.Message?.Text;
         var chatId = request.Update.Message?.Chat?.Id;
