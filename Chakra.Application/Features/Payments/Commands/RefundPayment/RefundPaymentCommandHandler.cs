@@ -51,7 +51,7 @@ internal sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymen
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result<PaymentTransactionDto>.Failure("Payment was modified by another request, please retry.");
+            return Result<PaymentTransactionDto>.Conflict("Payment was modified by another request, please retry.");
         }
     }
 }

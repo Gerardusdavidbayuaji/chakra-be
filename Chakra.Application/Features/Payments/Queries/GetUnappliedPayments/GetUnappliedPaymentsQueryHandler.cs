@@ -40,15 +40,15 @@ internal sealed class GetUnappliedPaymentsQueryHandler
             .Take(gridifyQuery.PageSize)
             .ToListAsync(cancellationToken);
 
-        // Premi + cicilan + user untuk halaman ini saja, dalam satu query
-        var premiIds = transactions.Select(t => t.PremiId).Distinct().ToList();
-        var premis = await _context.Premis
+        // Premium + cicilan + user untuk halaman ini saja, dalam satu query
+        var premiumIds = transactions.Select(t => t.PremiumId).Distinct().ToList();
+        var premiums = await _context.Premiums
             .AsNoTracking()
             .Include(p => p.Installments)
             .Include(p => p.User)
-            .Where(p => premiIds.Contains(p.Id))
+            .Where(p => premiumIds.Contains(p.Id))
             .ToListAsync(cancellationToken);
-        var premiById = premis.ToDictionary(p => p.Id);
+        var premiumById = premiums.ToDictionary(p => p.Id);
 
         var data = new List<UnappliedPaymentDto>();
         foreach (var transaction in transactions)
@@ -56,15 +56,15 @@ internal sealed class GetUnappliedPaymentsQueryHandler
             var dto = new UnappliedPaymentDto();
             transaction.CopyTo(dto);
 
-            if (premiById.TryGetValue(transaction.PremiId, out var premi))
+            if (premiumById.TryGetValue(transaction.PremiumId, out var premium))
             {
-                dto.UserName = premi.User.Name;
-                dto.UserEmail = premi.User.Email;
-                dto.PremiStatus = premi.Status;
-                dto.InstallmentNumber = premi.Installments
+                dto.UserName = premium.User.Name;
+                dto.UserEmail = premium.User.Email;
+                dto.PremiumStatus = premium.Status;
+                dto.InstallmentNumber = premium.Installments
                     .FirstOrDefault(i => i.Id == transaction.InstallmentId)?.InstallmentNumber ?? 0;
-                dto.CanAllocate = premi.Status == PremiStatus.Active
-                                  && premi.NextUnpaidInstallment()?.Amount == transaction.Amount;
+                dto.CanAllocate = premium.Status == PremiumStatus.Active
+                                  && premium.NextUnpaidInstallment()?.Amount == transaction.Amount;
             }
 
             data.Add(dto);

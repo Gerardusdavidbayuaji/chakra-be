@@ -30,7 +30,7 @@ internal sealed class CreatePaymentLinkCommandHandler : IRequestHandler<CreatePa
         var ownerId = await _context.Installments
             .AsNoTracking()
             .Where(i => i.Id == installmentId)
-            .Select(i => (UserId?)i.Premi.UserId)
+            .Select(i => (UserId?)i.Premium.UserId)
             .FirstOrDefaultAsync(cancellationToken);
 
         // Cicilan milik orang lain dijawab sama dengan tidak ada
