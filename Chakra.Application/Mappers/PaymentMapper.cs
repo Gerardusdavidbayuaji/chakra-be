@@ -17,7 +17,7 @@ public static class PaymentMapper
         dto.Id = t.Id.Value;
         dto.OrderId = t.OrderId;
         dto.InstallmentId = t.InstallmentId.Value;
-        dto.PremiId = t.PremiId.Value;
+        dto.PremiumId = t.PremiumId.Value;
         dto.Amount = t.Amount;
         dto.Status = t.Status;
         dto.PaymentType = t.PaymentType;

@@ -39,21 +39,21 @@ public class PaymentLinkService : IPaymentLinkService
     public async Task<Result<PaymentLinkDto>> GetOrCreateAsync(
         InstallmentId installmentId, CancellationToken cancellationToken)
     {
-        // 1. Premi + cicilan + user
-        var premi = await _context.Premis
+        // 1. Premium + cicilan + user
+        var premium = await _context.Premiums
             .Include(p => p.Installments)
             .Include(p => p.User)
             .FirstOrDefaultAsync(p => p.Installments.Any(i => i.Id == installmentId), cancellationToken);
 
-        if (premi == null)
+        if (premium == null)
             return Result<PaymentLinkDto>.NotFound("Installment not found.");
 
         // 2. Cicilan harus boleh dibayar
-        var rejection = premi.CheckCanPay(installmentId);
+        var rejection = premium.GetPaymentRejectionReason(installmentId);
         if (rejection != null)
             return Result<PaymentLinkDto>.Failure(RejectionMessage(rejection.Value));
 
-        var installment = premi.Installments.First(i => i.Id == installmentId);
+        var installment = premium.Installments.First(i => i.Id == installmentId);
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
         // 3. Pakai ulang transaksi Pending yang masih layak
@@ -104,8 +104,8 @@ public class PaymentLinkService : IPaymentLinkService
             snap = await _midtransClient.CreateSnapTransactionAsync(new SnapRequest(
                 transaction.OrderId,
                 (long)transaction.Amount,
-                premi.User.Name,
-                premi.User.Email,
+                premium.User.Name,
+                premium.User.Email,
                 $"Cicilan ke-{installment.InstallmentNumber}",
                 _settings.PaymentExpiryHours), cancellationToken);
         }
@@ -134,11 +134,11 @@ public class PaymentLinkService : IPaymentLinkService
         ExpiresAt = t.ExpiresAt
     };
 
-    // Pesan sama dengan Premi.MarkInstallmentPaid
+    // Pesan sama dengan Premium.MarkInstallmentPaid
     private static string RejectionMessage(PaymentRejectionReason reason) => reason switch
     {
-        PaymentRejectionReason.PremiNotActive => "Premi is not active.",
-        PaymentRejectionReason.InstallmentNotFound => "Installment not found in this premi.",
+        PaymentRejectionReason.PremiumNotActive => "Premium is not active.",
+        PaymentRejectionReason.InstallmentNotFound => "Installment not found in this premium.",
         PaymentRejectionReason.InstallmentAlreadyPaid => "Installment is already paid.",
         PaymentRejectionReason.PreviousInstallmentUnpaid => "Previous installments must be paid first.",
         _ => "Installment cannot be paid."
