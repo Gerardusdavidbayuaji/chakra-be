@@ -23,25 +23,25 @@ internal sealed class PayInstallmentCommandHandler : IRequestHandler<PayInstallm
     {
         var installmentId = new InstallmentId(request.InstallmentId);
 
-        var premiId = await _context.Installments
+        var premiumId = await _context.Installments
             .Where(i => i.Id == installmentId)
-            .Select(i => (PremiId?)i.PremiId)
+            .Select(i => (PremiumId?)i.PremiumId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (premiId == null)
+        if (premiumId == null)
             return Result<InstallmentResponseDto>.NotFound("Installment not found.");
 
         // Semua cicilan dimuat karena aturan bayar berurutan dan lunas otomatis butuh seluruh jadwal
-        var premi = await _context.Premis
+        var premium = await _context.Premiums
             .Include(p => p.Installments)
-            .FirstOrDefaultAsync(p => p.Id == premiId.Value, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == premiumId.Value, cancellationToken);
 
-        if (premi == null)
+        if (premium == null)
             return Result<InstallmentResponseDto>.NotFound("Installment not found.");
 
         try
         {
-            var installment = premi.MarkInstallmentPaid(installmentId, _timeProvider.GetUtcNow().UtcDateTime);
+            var installment = premium.MarkInstallmentPaid(installmentId, _timeProvider.GetUtcNow().UtcDateTime);
             await _context.SaveChangesAsync(cancellationToken);
 
             return Result<InstallmentResponseDto>.Success(installment.ToResponseDto());
@@ -52,7 +52,7 @@ internal sealed class PayInstallmentCommandHandler : IRequestHandler<PayInstallm
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Result<InstallmentResponseDto>.Failure("Installment was modified by another request, please retry.");
+            return Result<InstallmentResponseDto>.Conflict("Installment was modified by another request, please retry.");
         }
     }
 }
