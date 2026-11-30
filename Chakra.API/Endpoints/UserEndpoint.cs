@@ -1,22 +1,37 @@
-using Chakra.Application.Common;
 using MediatR;
+using Microsoft.AspNetCore.OpenApi;
+
+using Chakra.Application.Common;
+using Chakra.Application.Features.Users.Dtos;
+using Chakra.Application.Features.Users.Queries.GetCurrentUser;
 using Chakra.Application.Features.Users.Queries.GetUsers;
 
 namespace Chakra.API.Endpoints;
 
 public static class UserEndpoint
 {
-    public static void MapUserEndpoints(this WebApplication app)
+    public static void MapUserEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = app.MapGroup("/api/v1/users").WithTags("Users").RequireAuthorization();
+        var group = builder.MapGroup("users")
+            .WithTags("Users")
+            .RequireAuthorization()
+            .WithOpenApi();
 
-        group.MapGet("/", async (IMediator mediator) =>
+        group.MapGet("", async (IMediator mediator, [AsParameters] GetUsersQuery query) =>
             {
-                var result = await mediator.Send(new GetUsersQuery());
-                return result.IsSuccess
-                    ? Results.Ok(ApiResponse<object>.Success(result.Data!, 200, "Data retrieved successfully"))
-                    : result.ToErrorResult();
+                var result = await mediator.Send(query);
+                return result.ToHttpResult("Data retrieved successfully");
             })
-            .WithName("Get Users");
+            .WithSummary("List users")
+            .WithDescription("Admin only.")
+            .Produces<ApiResponse<PaginatedResult<UserResponseDto>>>();
+
+        group.MapGet("me", async (IMediator mediator) =>
+            {
+                var result = await mediator.Send(new GetCurrentUserQuery());
+                return result.ToHttpResult("Data retrieved successfully");
+            })
+            .WithSummary("Get the signed-in user")
+            .Produces<ApiResponse<CurrentUserResponseDto>>();
     }
 }

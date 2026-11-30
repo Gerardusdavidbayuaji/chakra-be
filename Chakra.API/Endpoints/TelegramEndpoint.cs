@@ -1,38 +1,49 @@
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OpenApi;
 
 using Chakra.Application.Common;
-using Chakra.Application.Features.Telegram.Dtos;
 using Chakra.Application.Features.Telegram.Commands.CreateTelegramLink;
 using Chakra.Application.Features.Telegram.Commands.ProcessTelegramWebhook;
+using Chakra.Application.Features.Telegram.Dtos;
 
 namespace Chakra.API.Endpoints;
 
 public static class TelegramEndpoint
 {
-    public static void MapTelegramEndpoints(this WebApplication app)
+    public static void MapTelegramEndpoints(this IEndpointRouteBuilder builder)
     {
-        var group = app.MapGroup("/api/telegram").WithTags("Telegram");
+        var links = builder.MapGroup("telegram-links")
+            .WithTags("Telegram")
+            .RequireAuthorization()
+            .WithOpenApi();
 
-        group.MapPost("/link", [Authorize] async (IMediator mediator) =>
-        {
-            var result = await mediator.Send(new CreateTelegramLinkCommand());
-            return result.IsSuccess
-                ? Results.Ok(ApiResponse<object>.Success(result.Data!, 200, "Telegram link created successfully"))
-                : Results.BadRequest(ApiErrorResponse.Error(result.Error!, 400));
-        })
-        .WithName("Create Telegram Link");
+        links.MapPost("", async (IMediator mediator) =>
+            {
+                var result = await mediator.Send(new CreateTelegramLinkCommand());
+                return result.ToHttpResult("Telegram link created successfully");
+            })
+            .WithSummary("Create a Telegram link")
+            .WithDescription("Returns a one-time deep link that connects the signed-in user to the Telegram bot.")
+            .Produces<ApiResponse<TelegramLinkResponseDto>>();
 
-        // Dipanggil oleh server Telegram. Selalu 200 untuk secret valid agar Telegram tidak mengirim ulang.
-        group.MapPost("/webhook", async (
-            [FromHeader(Name = "X-Telegram-Bot-Api-Secret-Token")] string? secretToken,
-            TelegramUpdateDto update,
-            IMediator mediator) =>
-        {
-            var result = await mediator.Send(new ProcessTelegramWebhookCommand(secretToken, update));
-            return result.IsSuccess ? Results.Ok() : Results.Unauthorized();
-        })
-        .WithName("Telegram Webhook");
+        var webhooks = builder.MapGroup("webhooks")
+            .WithTags("Telegram")
+            .WithOpenApi();
+
+        // Dipanggil server Telegram. Secret dikirim lewat header, bukan query string (rest-api-design §13).
+        // Selalu 200 untuk secret valid agar Telegram tidak mengirim ulang.
+        webhooks.MapPost("telegram", async (
+                [FromHeader(Name = "X-Telegram-Bot-Api-Secret-Token")] string? secretToken,
+                TelegramUpdateDto update,
+                IMediator mediator) =>
+            {
+                var result = await mediator.Send(new ProcessTelegramWebhookCommand(secretToken, update));
+                return result.ToHttpResult("Update processed");
+            })
+            .AllowAnonymous()
+            .WithSummary("Telegram bot webhook")
+            .WithDescription("Called by Telegram. Authenticated with the X-Telegram-Bot-Api-Secret-Token header.")
+            .Produces<ApiResponse<string>>();
     }
 }
