@@ -7,7 +7,7 @@ namespace Chakra.Application.Common;
 public interface IApplicationDbContext
 {
     DbSet<User> Users { get; }
-    DbSet<Premi> Premis { get; }
+    DbSet<Premium> Premiums { get; }
     DbSet<Installment> Installments { get; }
     DbSet<OutboxMessage> OutboxMessages { get; }
     DbSet<PaymentTransaction> PaymentTransactions { get; }
