@@ -30,7 +30,7 @@ public class JobRunTests
         run.Complete(Now.AddMinutes(1), 10, 4, 1, 2, 0);
 
         Assert.Equal(JobRunStatus.Succeeded, run.Status);
-        Assert.Equal(10, run.PremisProcessed);
+        Assert.Equal(10, run.PremiumsProcessed);
         Assert.Equal(4, run.RemindersQueued);
         Assert.Equal(1, run.AdminAlertsQueued);
         Assert.Equal(2, run.Skipped);

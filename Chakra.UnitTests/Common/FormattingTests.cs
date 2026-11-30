@@ -13,8 +13,8 @@ public class FormattingTests
     private static readonly ReminderPolicy Policy = new(3, 1, 3, 27);
 
     // 12.000.000 / 7: cicilan 1 = 1.714.285, jatuh tempo 15 Jan 2027, grace 7 hari
-    private static Premi NewPremi() =>
-        PremiFactory.Create(total: 12_000_000m, tenor: 7, grace: 7, start: new DateOnly(2027, 1, 10));
+    private static Premium NewPremium() =>
+        PremiumFactory.Create(total: 12_000_000m, tenorMonths: 7, grace: 7, start: new DateOnly(2027, 1, 10));
 
     [Fact]
     public void RupiahFormat_UsesDotAsThousandsSeparator()
@@ -25,9 +25,9 @@ public class FormattingTests
     [Fact]
     public void ForCustomer_Upcoming_MatchesSpec()
     {
-        var premi = NewPremi();
+        var premium = NewPremium();
         var today = new DateOnly(2027, 1, 12);
-        var decision = premi.EvaluateReminders(today, Policy);
+        var decision = premium.ProcessDailyReminders(today, Policy);
         Assert.Equal(ReminderKind.Upcoming, decision.Kind);
 
         var text = ReminderMessages.ForCustomer(decision, Link, today);
@@ -40,9 +40,9 @@ public class FormattingTests
     [Fact]
     public void ForCustomer_DueTomorrow_MatchesSpec()
     {
-        var premi = NewPremi();
+        var premium = NewPremium();
         var today = new DateOnly(2027, 1, 14);
-        var decision = premi.EvaluateReminders(today, Policy);
+        var decision = premium.ProcessDailyReminders(today, Policy);
 
         var text = ReminderMessages.ForCustomer(decision, Link, today);
 
@@ -54,9 +54,9 @@ public class FormattingTests
     [Fact]
     public void ForCustomer_DueToday_MatchesSpec()
     {
-        var premi = NewPremi();
+        var premium = NewPremium();
         var today = new DateOnly(2027, 1, 15);
-        var decision = premi.EvaluateReminders(today, Policy);
+        var decision = premium.ProcessDailyReminders(today, Policy);
 
         var text = ReminderMessages.ForCustomer(decision, Link, today);
 
@@ -68,9 +68,9 @@ public class FormattingTests
     [Fact]
     public void ForCustomer_GracePeriod_MatchesSpec()
     {
-        var premi = NewPremi();
+        var premium = NewPremium();
         var today = new DateOnly(2027, 1, 18);
-        var decision = premi.EvaluateReminders(today, Policy);
+        var decision = premium.ProcessDailyReminders(today, Policy);
 
         var text = ReminderMessages.ForCustomer(decision, Link, today);
 
@@ -82,9 +82,9 @@ public class FormattingTests
     [Fact]
     public void ForCustomer_Overdue_MatchesSpec()
     {
-        var premi = NewPremi();
+        var premium = NewPremium();
         var today = new DateOnly(2027, 1, 24);
-        var decision = premi.EvaluateReminders(today, Policy);
+        var decision = premium.ProcessDailyReminders(today, Policy);
         Assert.Equal(ReminderKind.Overdue, decision.Kind);
 
         var text = ReminderMessages.ForCustomer(decision, Link, today);
@@ -97,10 +97,10 @@ public class FormattingTests
     [Fact]
     public void ForAdmin_MatchesSpec()
     {
-        var premi = NewPremi();
+        var premium = NewPremium();
         var user = new User { Name = "Budi", Email = "budi@example.com" };
 
-        var text = ReminderMessages.ForAdmin(user, PremiFactory.Nth(premi, 1));
+        var text = ReminderMessages.ForAdmin(user, PremiumFactory.Nth(premium, 1));
 
         Assert.Equal(
             "Tunggakan 30 hari.\nNasabah: Budi (budi@example.com)\n" +
