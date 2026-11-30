@@ -111,13 +111,13 @@ internal sealed class ProcessMidtransNotificationCommandHandler
     {
         var settledAt = status.SettlementTimeUtc ?? now;
 
-        var premi = await _context.Premis
+        var premium = await _context.Premiums
             .Include(p => p.Installments)
-            .FirstOrDefaultAsync(p => p.Id == transaction.PremiId, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == transaction.PremiumId, cancellationToken);
 
-        if (premi == null)
+        if (premium == null)
         {
-            transaction.MarkUnapplied(PaymentRejectionReason.PremiNotActive, settledAt,
+            transaction.MarkUnapplied(PaymentRejectionReason.PremiumNotActive, settledAt,
                 status.PaymentType, status.TransactionId);
             return;
         }
@@ -131,14 +131,14 @@ internal sealed class ProcessMidtransNotificationCommandHandler
             return;
         }
 
-        var rejection = premi.CheckCanPay(transaction.InstallmentId);
+        var rejection = premium.GetPaymentRejectionReason(transaction.InstallmentId);
         if (rejection != null)
         {
             transaction.MarkUnapplied(rejection.Value, settledAt, status.PaymentType, status.TransactionId);
             return;
         }
 
-        premi.MarkInstallmentPaid(transaction.InstallmentId, settledAt, transaction.OrderId);
+        premium.MarkInstallmentPaid(transaction.InstallmentId, settledAt, transaction.OrderId);
         transaction.MarkPaid(settledAt, status.PaymentType, status.TransactionId);
     }
 
