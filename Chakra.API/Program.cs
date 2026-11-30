@@ -34,18 +34,20 @@ app.UseMiddleware<EnsureUserMiddleware>();
 app.UseOpenApiSetup();
 app.UseCors();
 
-app.MapInstallmentEndpoints();
-app.MapPremiEndpoints();
-app.MapAuthEndpoints();
-app.MapUserEndpoints();
-app.MapTelegramEndpoints();
-app.MapMidtransEndpoints();
-app.MapPaymentEndpoints();
+// Versi API ditetapkan sekali di sini; file endpoint tidak mengulang prefix (rest-api-design §1)
+var api = app.MapGroup("api/v1");
+
+api.MapPremiumEndpoints();
+api.MapInstallmentEndpoints();
+api.MapPaymentEndpoints();
+api.MapUserEndpoints();
+api.MapTelegramEndpoints();
+api.MapMidtransEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOutboxEndpoints();
-    app.MapJobEndpoints();
+    api.MapOutboxEndpoints();
+    api.MapSchedulerEndpoints();
 }
 
 app.Run();
