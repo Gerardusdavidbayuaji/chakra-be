@@ -2,7 +2,7 @@ namespace Chakra.Domain.Entities.Enums;
 
 public enum PaymentRejectionReason
 {
-    PremiNotActive,
+    PremiumNotActive,
     InstallmentNotFound,
     InstallmentAlreadyPaid,
     PreviousInstallmentUnpaid,

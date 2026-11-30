@@ -3,32 +3,32 @@ using Chakra.Domain.Entities.Enums;
 
 namespace Chakra.Domain.Entities;
 
-// Hanya dibuat dan diubah lewat aggregate Premi
+// Hanya dibuat dan diubah lewat aggregate Premium
 public class Installment : Aggregate<InstallmentId>
 {
-    public PremiId PremiId { get; private set; }
+    public PremiumId PremiumId { get; private set; }
     public int InstallmentNumber { get; private set; }
     public DateOnly DueDate { get; private set; }
     public decimal Amount { get; private set; }
     public InstallmentStatus Status { get; private set; }
     public int ReminderCount { get; private set; }
-    public string? MidtransOrderId { get; private set; }
+    public string? PaymentOrderId { get; private set; }
     public DateTime? PaidAt { get; private set; }
     public DateOnly? LastRemindedOn { get; private set; } // tanggal (zona bisnis) pengingat terakhir diantrekan
     public DateOnly? OverdueAlertSentOn { get; private set; } // tanggal alert admin dikirim
     public uint RowVersion { get; private set; }
 
-    public Premi Premi { get; private set; } = null!;
+    public Premium Premium { get; private set; } = null!;
 
     private Installment()
     {
     }
 
-    internal static Installment Create(PremiId premiId, int installmentNumber, DateOnly dueDate, decimal amount) =>
+    internal static Installment Create(PremiumId premiumId, int installmentNumber, DateOnly dueDate, decimal amount) =>
         new()
         {
             Id = InstallmentId.New(),
-            PremiId = premiId,
+            PremiumId = premiumId,
             InstallmentNumber = installmentNumber,
             DueDate = dueDate,
             Amount = amount,
@@ -36,12 +36,12 @@ public class Installment : Aggregate<InstallmentId>
             ReminderCount = 0
         };
 
-    internal void MarkPaid(DateTime paidAt, string? midtransOrderId)
+    internal void MarkPaid(DateTime paidAt, string? paymentOrderId)
     {
         Status = InstallmentStatus.Paid;
         PaidAt = paidAt;
-        if (midtransOrderId != null)
-            MidtransOrderId = midtransOrderId;
+        if (paymentOrderId != null)
+            PaymentOrderId = paymentOrderId;
     }
 
     // Hanya maju: Pending -> Reminder1 -> Reminder2 -> Overdue. Paid/Cancelled tidak disentuh
