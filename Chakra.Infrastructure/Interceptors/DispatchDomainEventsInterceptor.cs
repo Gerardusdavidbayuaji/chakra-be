@@ -5,8 +5,6 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Chakra.Infrastructure.Interceptors;
 
-// Dispatch sebelum commit agar perubahan dari event handler (OutboxMessage, AuditLog)
-// ikut tersimpan dalam transaksi yang sama. Handler tidak boleh memanggil API eksternal.
 public class DispatchDomainEventsInterceptor : SaveChangesInterceptor
 {
     private readonly IPublisher _publisher;
@@ -47,7 +45,6 @@ public class DispatchDomainEventsInterceptor : SaveChangesInterceptor
             .SelectMany(a => a.DomainEvents)
             .ToList();
 
-        // Clear sebelum publish untuk mencegah event yang sama di-dispatch dua kali
         aggregates.ForEach(a => a.ClearDomainEvents());
 
         foreach (var domainEvent in domainEvents)

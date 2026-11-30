@@ -83,7 +83,7 @@ public class DailyReminderProcessor : BackgroundService
         var utcNow = now.UtcDateTime;
         var jobName = SchedulerSettings.DailyRemindersJobName;
 
-        // Scope + DbContext tersendiri untuk pembukuan JobRun, terpisah dari scope per premi di DailyReminderService
+        // Scope + DbContext tersendiri untuk pembukuan JobRun, terpisah dari scope per premium di DailyReminderService
         await using var bookkeepingScope = _scopeFactory.CreateAsyncScope();
         var context = bookkeepingScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
@@ -133,7 +133,7 @@ public class DailyReminderProcessor : BackgroundService
             var service = runScope.ServiceProvider.GetRequiredService<DailyReminderService>();
             var result = await service.RunAsync(businessDate.Value, cancellationToken);
 
-            jobRun.Complete(_timeProvider.GetUtcNow().UtcDateTime, result.PremisProcessed, result.RemindersQueued,
+            jobRun.Complete(_timeProvider.GetUtcNow().UtcDateTime, result.PremiumsProcessed, result.RemindersQueued,
                 result.AdminAlertsQueued, result.Skipped, result.Failures);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)

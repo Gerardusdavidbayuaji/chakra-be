@@ -34,7 +34,7 @@ public class InstallmentConfiguration : IEntityTypeConfiguration<Installment>
         builder.Property(x => x.LastRemindedOn).HasColumnType("date");
         builder.Property(x => x.OverdueAlertSentOn).HasColumnType("date");
 
-        builder.Property(x => x.MidtransOrderId)
+        builder.Property(x => x.PaymentOrderId)
             .HasMaxLength(EfConstants.Length.Long);
 
         builder.Property(x => x.RowVersion)
@@ -43,18 +43,18 @@ public class InstallmentConfiguration : IEntityTypeConfiguration<Installment>
             .ValueGeneratedOnAddOrUpdate()
             .IsConcurrencyToken();
 
-        builder.HasOne(x => x.Premi)
+        builder.HasOne(x => x.Premium)
             .WithMany(p => p.Installments)
-            .HasForeignKey(x => x.PremiId)
+            .HasForeignKey(x => x.PremiumId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.PremiId);
+        builder.HasIndex(x => x.PremiumId);
 
-        builder.HasIndex(x => x.MidtransOrderId)
+        builder.HasIndex(x => x.PaymentOrderId)
             .IsUnique()
-            .HasFilter("\"MidtransOrderId\" IS NOT NULL");
+            .HasFilter("\"PaymentOrderId\" IS NOT NULL");
 
-        builder.HasIndex(x => new { x.PremiId, x.InstallmentNumber })
+        builder.HasIndex(x => new { x.PremiumId, x.InstallmentNumber })
             .IsUnique();
 
         // Query kandidat job pengingat
