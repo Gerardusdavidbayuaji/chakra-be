@@ -72,7 +72,6 @@ public class MidtransClient : IMidtransClient
         if (status is null)
             throw Failure(response.StatusCode, body);
 
-        // Midtrans membalas 404 di dalam body dengan HTTP 200 untuk order yang belum ada
         if (status.StatusCode == "404")
             return null;
 
@@ -117,7 +116,6 @@ public class MidtransClient : IMidtransClient
         return message;
     }
 
-    // Pesan sengaja tidak memuat URL/header request supaya server key tidak bocor
     private static InvalidOperationException Failure(HttpStatusCode status, string body) =>
         new($"Midtrans {(int)status}: {body}");
 
@@ -133,7 +131,6 @@ public class MidtransClient : IMidtransClient
         }
     }
 
-    // settlement_time berformat "yyyy-MM-dd HH:mm:ss" dalam WIB (UTC+7)
     private static DateTime? ParseSettlementTime(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -146,7 +143,6 @@ public class MidtransClient : IMidtransClient
         return DateTime.SpecifyKind(wib - WibOffset, DateTimeKind.Utc);
     }
 
-    // Midtrans kadang mengirim angka sebagai string ("10000.00"), kadang sebagai number
     private sealed class FlexibleStringConverter : JsonConverter<string?>
     {
         public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>

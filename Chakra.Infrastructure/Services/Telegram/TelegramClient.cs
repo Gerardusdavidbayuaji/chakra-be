@@ -18,8 +18,6 @@ public class TelegramClient : ITelegramClient
 
     public async Task SendMessageAsync(long chatId, string text, CancellationToken cancellationToken = default)
     {
-        // Awalan "./" wajib: token berformat "<id>:<secret>", tanpa awalan ini "bot<id>:..." dibaca
-        // sebagai URI absolut dengan scheme "bot<id>" sehingga BaseAddress diabaikan
         using var response = await _httpClient.PostAsJsonAsync(
             $"./bot{_settings.BotToken}/sendMessage",
             new { chat_id = chatId, text },
@@ -27,7 +25,6 @@ public class TelegramClient : ITelegramClient
 
         if (!response.IsSuccessStatusCode)
         {
-            // Jangan sertakan URL request karena berisi bot token
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             throw new InvalidOperationException(
                 $"Telegram sendMessage failed with status {(int)response.StatusCode}: {body}");
