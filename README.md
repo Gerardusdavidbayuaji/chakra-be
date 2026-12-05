@@ -52,15 +52,11 @@ Clean Architecture dengan empat layer. Dependensi hanya mengarah ke dalam.
 
 ```
 Chakra.API             -> endpoint, auth, middleware, konfigurasi DI
-Chakra.Application     -> use case (CQRS), validator, interface (IApplicationDbContext, IMidtransClient, ...)
+Chakra.Application     -> use case (CQRS), validator, interface (IApplicationDbContext, IMidtransClient)
 Chakra.Domain          -> entity, aggregate, domain event, aturan bisnis (tanpa dependensi infrastruktur)
 Chakra.Infrastructure  -> EF Core, migrasi, background job, klien Midtrans dan Telegram
 Chakra.UnitTests       -> unit test untuk domain dan logika inti
 ```
-
-Setiap use case punya foldernya sendiri di `Chakra.Application/Features/<Modul>/{Commands|Queries}/<NamaUseCase>`, berisi command/query, handler, dan validator.
-
-Aturan bisnis diletakkan di **domain**, bukan di handler. Contohnya "cicilan sebelumnya harus lunas dulu" ada di `Premium.MarkInstallmentPaid`. Dengan begitu aturan tidak bisa terlewat oleh jalur apa pun yang memanggilnya (webhook, pembayaran manual admin, atau alokasi manual).
 
 Modul utama:
 
