@@ -31,7 +31,6 @@ internal sealed class PayInstallmentCommandHandler : IRequestHandler<PayInstallm
         if (premiumId == null)
             return Result<InstallmentResponseDto>.NotFound("Installment not found.");
 
-        // Semua cicilan dimuat karena aturan bayar berurutan dan lunas otomatis butuh seluruh jadwal
         var premium = await _context.Premiums
             .Include(p => p.Installments)
             .FirstOrDefaultAsync(p => p.Id == premiumId.Value, cancellationToken);
