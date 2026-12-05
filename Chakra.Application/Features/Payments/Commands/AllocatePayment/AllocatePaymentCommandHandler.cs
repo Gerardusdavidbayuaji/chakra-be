@@ -63,7 +63,6 @@ internal sealed class AllocatePaymentCommandHandler: IRequestHandler<AllocatePay
 
         try
         {
-            // PaidAt = waktu uang diterima, bukan waktu admin mengalokasikan
             premium.MarkInstallmentPaid(target.Id, transaction.SettledAt ?? now, transaction.OrderId);
             transaction.MarkAllocated(target.Id, adminId.Value, now, request.Note);
             await _context.SaveChangesAsync(cancellationToken);
