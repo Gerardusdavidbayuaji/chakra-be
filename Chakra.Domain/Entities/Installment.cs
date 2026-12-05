@@ -3,7 +3,6 @@ using Chakra.Domain.Entities.Enums;
 
 namespace Chakra.Domain.Entities;
 
-// Hanya dibuat dan diubah lewat aggregate Premium
 public class Installment : Aggregate<InstallmentId>
 {
     public PremiumId PremiumId { get; private set; }
@@ -14,8 +13,8 @@ public class Installment : Aggregate<InstallmentId>
     public int ReminderCount { get; private set; }
     public string? PaymentOrderId { get; private set; }
     public DateTime? PaidAt { get; private set; }
-    public DateOnly? LastRemindedOn { get; private set; } // tanggal (zona bisnis) pengingat terakhir diantrekan
-    public DateOnly? OverdueAlertSentOn { get; private set; } // tanggal alert admin dikirim
+    public DateOnly? LastRemindedOn { get; private set; } 
+    public DateOnly? OverdueAlertSentOn { get; private set; } 
     public uint RowVersion { get; private set; }
 
     public Premium Premium { get; private set; } = null!;
@@ -44,7 +43,6 @@ public class Installment : Aggregate<InstallmentId>
             PaymentOrderId = paymentOrderId;
     }
 
-    // Hanya maju: Pending -> Reminder1 -> Reminder2 -> Overdue. Paid/Cancelled tidak disentuh
     internal void PromoteTo(InstallmentStatus status)
     {
         var current = Rank(Status);
