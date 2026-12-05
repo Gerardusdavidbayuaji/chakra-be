@@ -29,7 +29,6 @@ internal sealed class GetInstallmentByIdQueryHandler
             .Include(i => i.Premium)
             .FirstOrDefaultAsync(i => i.Id == installmentId, cancellationToken);
 
-        // Cicilan milik orang lain dijawab sama dengan tidak ada
         if (installment == null
             || (!_currentUser.IsAdmin && installment.Premium.UserId != _currentUser.DatabaseUserId))
             return Result<InstallmentResponseDto>.NotFound("Installment not found.");

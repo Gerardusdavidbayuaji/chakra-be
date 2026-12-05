@@ -7,6 +7,6 @@ public sealed class GetAllInstallmentByPremiumIdQueryValidator : AbstractValidat
     public GetAllInstallmentByPremiumIdQueryValidator()
     {
         RuleFor(x => x.PremiumId)
-            .NotEmpty().WithMessage("Query parameter 'premiumId' is required.");
+            .NotEmpty().WithMessage("premiumId is required.");
     }
 }

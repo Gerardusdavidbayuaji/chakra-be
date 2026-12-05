@@ -23,12 +23,10 @@ internal sealed class GetAllInstallmentByPremiumIdQueryHandler
     public async Task<Result<PaginatedResult<InstallmentResponseDto>>> Handle(
         GetAllInstallmentByPremiumIdQuery request, CancellationToken cancellationToken)
     {
-        // Dijamin terisi oleh validator
         var premiumId = new PremiumId(request.PremiumId!.Value);
         var isAdmin = _currentUser.IsAdmin;
         var userId = _currentUser.DatabaseUserId!.Value;
 
-        // Premium milik orang lain dijawab sama dengan tidak ada
         var premiumVisible = await _context.Premiums
             .AnyAsync(p => p.Id == premiumId && (isAdmin || p.UserId == userId), cancellationToken);
         if (!premiumVisible)
