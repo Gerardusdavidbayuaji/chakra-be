@@ -46,7 +46,6 @@ api.MapMidtransEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
-    api.MapOutboxEndpoints();
     api.MapSchedulerEndpoints();
 }
 
