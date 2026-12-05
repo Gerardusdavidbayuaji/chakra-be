@@ -20,14 +20,13 @@ public static class InstallmentEndpoint
             .RequireAuthorization()
             .WithOpenApi();
 
-        // Cicilan punya identitas sendiri, jadi top-level + filter ?premiumId= (rest-api-design §3)
         group.MapGet("", async (IMediator mediator, [AsParameters] GetAllInstallmentByPremiumIdQuery query) =>
             {
                 var result = await mediator.Send(query);
                 return result.ToHttpResult("Data retrieved successfully");
             })
             .WithSummary("List installments of a premium")
-            .WithDescription("Requires ?premiumId=. A regular user only sees installments of their own premium.")
+            .WithDescription("premiumId is required. A regular user only sees installments of their own premium.")
             .Produces<ApiResponse<PaginatedResult<InstallmentResponseDto>>>();
 
         group.MapGet("{id:guid}", async (Guid id, IMediator mediator) =>
@@ -47,7 +46,6 @@ public static class InstallmentEndpoint
             .WithDescription("Admin only. Manual payment; installments must be paid in order.")
             .Produces<ApiResponse<InstallmentResponseDto>>();
 
-        // Singleton sub-resource: satu link aktif per cicilan, dipakai ulang bila masih berlaku
         group.MapPost("{id:guid}/payment-link", async (Guid id, IMediator mediator) =>
             {
                 var result = await mediator.Send(new CreatePaymentLinkCommand(id));
