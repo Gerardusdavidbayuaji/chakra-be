@@ -491,3 +491,14 @@ $RECYCLE.BIN/
 *.user
 .env
 docs/superpowers/
+
+# Claude / AI tooling, local-only
+.claude/
+graphify-out/
+
+# Secrets
+.env.*
+*.pem
+*.pfx
+*.key
+secrets.json
