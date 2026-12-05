@@ -7,8 +7,6 @@ using Chakra.Domain.Events;
 
 namespace Chakra.Application.Features.Installments.Events.InstallmentPaid;
 
-// Dipanggil interceptor di dalam SaveChanges, jadi tidak boleh memanggil SaveChangesAsync
-// dan tidak boleh memanggil API eksternal. Pesan masuk outbox dan ikut ter-commit bersama pembayaran.
 internal sealed class InstallmentPaidEventHandler : INotificationHandler<InstallmentPaidEvent>
 {
     private readonly IApplicationDbContext _context;
